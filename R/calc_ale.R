@@ -135,11 +135,22 @@ calc_ale <- function(
   }) |>
     set_names(x_cols)
 
+  # Use one label per bin throughout indexing and counting. Seventeen
+  # significant digits distinguish adjacent doubles at full precision.
+  bin_labels <- map(xd, function(it.xd) {
+    if (it.xd$x_type == 'numeric') {
+      sprintf('%.17g', it.xd$ceilings)
+    } else {
+      as.character(it.xd$bins)
+    }
+  })
+  effect_dimnames <- c(list(y_cats), bin_labels)
+  effect_dims <- lengths(effect_dimnames)
 
   # Bootstrap the predictions --------------
 
   # Calculate the ALE Y values for each bootstrap sample. Row 0 is the ALE Y for the full dataset.
-  boot_ale$ale <- map(boot_ale$row_idxs, \(btit.row_idxs) {
+  boot_ale$ale <- map(boot_ale$row_idxs, function(btit.row_idxs) {
 
 
     # Create variables for this particular bootstrap sample
@@ -149,34 +160,30 @@ calc_ale <- function(
       # One constant component makes the whole term zero, in every bootstrap.
       # Only assign rows to the remaining predictor's ordinary bins; no boundary
       # predictions, interpolation, or accumulation are needed for this term.
-      bin_values <- map(x_cols, \(it.x_col) {
+      btit.bin_labels <- map(x_cols, function(it.x_col) {
         it.xd <- xd[[it.x_col]]
-        if (it.x_col %in% names(constant_term)) {
-          rep(constant_term[[it.x_col]], nrow(btit.X))
+        it.bin_idxs <- if (it.x_col %in% names(constant_term)) {
+          rep(1L, nrow(btit.X))
         } else if (it.xd$x_type == 'numeric') {
-          it.xd$ceilings[as.integer(cut(
+          cut(
             btit.X[[it.x_col]],
             breaks = c(min(it.xd$ceilings) - 1, it.xd$ceilings),
+            labels = FALSE,
             right = TRUE
-          ))]
+          )
         } else {
-          it.xd$bins[it.xd$x_ordered_idx[btit.row_idxs]]
+          it.xd$x_ordered_idx[btit.row_idxs]
         }
+        bin_labels[[it.x_col]][it.bin_idxs]
       }) |>
         set_names(x_cols) |>
         as_tibble()
-      bin_counts <- bin_values |>
+      bin_counts <- btit.bin_labels |>
         summarize(.by = all_of(x_cols), .n = n())
       for (it.cat in y_cats) bin_counts[[it.cat]] <- 0
 
       return(list(
-        y = array(
-          0,
-          dim = c(length(y_cats), purrr::map_int(xd, 'n_bins')),
-          dimnames = c(list(y_cats), map(xd, \(it.xd) {
-            as.character(if (!is.null(it.xd$ceilings)) it.xd$ceilings else it.xd$bins)
-          }))
-        ),
+        y = array(0, dim = effect_dims, dimnames = effect_dimnames),
         n = bin_counts
       ))
     }
@@ -349,61 +356,21 @@ calc_ale <- function(
       colnames(btit.delta_pred) <- y_cats  # nocov
     }
 
-    # Calculate the mean predictions differences (btit.delta_pred) for each interaction combination.
-    # These mean prediction differences are the "local effects" of ALE.
-    btit.local_eff_tbl <-
-      # Start with a tbl with one row per x_col combination actually in the data
-      btit.X[x_cols] |>
-      as_tibble() |>  # enable for easier debugging
-      # Append the differences in predictions
-      bind_cols(btit.delta_pred)
-
-    # Append the ALE bins
-    for (it.x_col in x_cols) {
-      if (xd[[it.x_col]]$x_type == 'numeric') {
-        btit.local_eff_tbl[[paste0(it.x_col, '.ceil')]] <- xd[[it.x_col]]$ceilings[
-          btit.x_vars[[it.x_col]]$bin_idxs
-        ]
-      } else {
-        btit.local_eff_tbl[[paste0(it.x_col, '.bin')]] <- xd[[it.x_col]]$bins[
-          btit.x_vars[[it.x_col]]$bin_idxs
-        ]
-      }
-    }
-
-    # Summarize means for each unique interaction combination of x_cols
-    btit.local_eff_tbl <- btit.local_eff_tbl |>
+    # Local effects are the mean prediction differences for each combination
+    # of bins occupied by rows in this sample.
+    btit.local_eff_tbl <- btit.x_vars |>
+      imap(\(it.var, nm.col) bin_labels[[nm.col]][it.var$bin_idxs]) |>
+      as_tibble() |>
+      bind_cols(btit.delta_pred) |>
       summarize(
-        .by = c(ends_with('.bin'), ends_with('.ceil')),
+        .by = all_of(x_cols),
         across(all_of(y_cats), mean),
         .n = n()
-      ) |>
-      # Strip the '.bin' or '.ceil' from column names
-      rename_with(
-        ~ str_replace(.x, '(.*)(\\.bin)|(\\.ceil)$', '\\1'),
-        ends_with(c('.bin', '.ceil'))
       )
 
-    # Convert the mean prediction differences to a multidimensional array
-
-    # Create the structure of the array; default with NA so that non-existent interactions will remain NA
+    # Initialize the array with NA for unobserved bin combinations.
     btit.local_eff_ray <- array(
-      NA_real_,
-      # Dynamically set the number and names of dimensions based on the number of x_cols
-      dim = c(
-        length(y_cats),  # The first dimension is the categories
-        xd |>
-         list_transpose() |>
-         pluck('n_bins')
-      ),
-      dimnames = c(
-        list(y_cats),
-        xd |>
-          map(\(it.x_col) {
-            (if (!is.null(it.x_col$ceilings)) it.x_col$ceilings else it.x_col$bins) |>
-              as.character()
-          })
-      )
+      NA_real_, dim = effect_dims, dimnames = effect_dimnames
     )
     # Initialize the cumulative predictions arrays similarly
     btit.acc_local_eff <- btit.local_eff_ray
@@ -411,20 +378,11 @@ calc_ale <- function(
 
     ## ALE per category ----------------
 
-    # For each category, assign elements of the array btit.local_eff_ray to their corresponding elements from the tbl btit.local_eff_tbl
+    # Index the array by outcome category and the same bin labels used above.
+    btit.bin_matrix <- as.matrix(btit.local_eff_tbl[x_cols])
     for (it.cat in y_cats) {
-      btit.local_eff_ray[
-        # Use matrix subset of an array (see `?Extract`) to dynamically specify which array cells to assign.
-        cbind(
-          it.cat,
-          btit.local_eff_tbl[x_cols] |>  # extract x_cols columns
-            # convert to character for reference by dimension names
-            mutate(across(all_of(x_cols), as.character)) |>
-            as.matrix()
-        )
-      ]  <-
-        btit.local_eff_tbl[, it.cat] |>
-        pull()
+      btit.local_eff_ray[cbind(it.cat, btit.bin_matrix)] <-
+        btit.local_eff_tbl[[it.cat]]
 
       ### 1D ALE -----------------
 
@@ -543,10 +501,10 @@ calc_ale <- function(
     }  # for (it.cat in y_cats)
 
     # Return the result of a bootstrap iteration
-    list(
+    return(list(
       y = btit.acc_local_eff,
       n = btit.local_eff_tbl
-    )
+    ))
   })  # boot_ale$ale <- map(boot_ale$row_idxs, \(btit.row_idxs)
 
   # Centre the ALE values ----------------
@@ -580,10 +538,7 @@ calc_ale <- function(
   if (ixn_d == 1) {
     # Count how many times each index occurs
     x1_counts <- table(
-      factor(
-        if (x1$x_type == 'numeric') x1$ceilings[x1_idxs] else x1$bins[x1_idxs],
-        levels = if (x1$x_type == 'numeric') x1$ceilings else x1$bins
-      )
+      factor(bin_labels[[1]][x1_idxs], levels = bin_labels[[1]])
     )
   }
 
@@ -605,14 +560,8 @@ calc_ale <- function(
 
     # Count how many times each index occurs
     x12_counts <- table(
-      factor(
-        if (x1$x_type == 'numeric') x1$ceilings[x1_idxs] else x1$bins[x1_idxs],
-        levels = if (x1$x_type == 'numeric') x1$ceilings else x1$bins
-      ),
-      factor(
-        if (x2$x_type == 'numeric') x2$ceilings[x2_idxs] else x2$bins[x2_idxs],
-        levels = if (x2$x_type == 'numeric') x2$ceilings else x2$bins
-      )
+      factor(bin_labels[[1]][x1_idxs], levels = bin_labels[[1]]),
+      factor(bin_labels[[2]][x2_idxs], levels = bin_labels[[2]])
     )
   }
 
@@ -726,7 +675,7 @@ calc_ale <- function(
         as.data.frame.table() |>
         set_names(c('.cat', x_cols, '.y')) |>
         mutate(.it = btit.i - 1) |>
-        # With left join, missing interactions will be NA
+        # Match counts by bin label. Unobserved combinations have NA counts.
         left_join(
           btit.ale$n |>
             mutate(across(
@@ -741,17 +690,6 @@ calc_ale <- function(
     mutate(.n = if_else(is.na(.data$.n), 0, .data$.n)) |>
     select(-all_of(y_cats)) |>
     select('.it', everything())
-
-  # Set numeric x_cols to numeric datatype
-  for (it.x_col in x_cols) {
-    if (xd[[it.x_col]]$x_type == 'numeric') {
-      boot_ale_tbl[[it.x_col]] <- boot_ale_tbl[[it.x_col]] |>
-        # factors from table() must be first converted to character; otherwise, direct conversion to numeric converts to their integer positions.
-        as.character() |>
-        # Cast to the precise original class (e.g., Date)
-        cast(xd[[it.x_col]]$ceilings |> class())
-    }
-  }
 
   # By default, the ALE y calculated so far is composite y
   boot_ale_tbl <- boot_ale_tbl |>
@@ -901,17 +839,6 @@ calc_ale <- function(
       as_tibble()
     names(xn_counts)[1:ixn_d] <- x_cols
 
-    # Set numeric x_cols to numeric datatype
-    for (it.x_col in x_cols) {
-      if (xd[[it.x_col]]$x_type == 'numeric') {
-        xn_counts[[it.x_col]] <- xn_counts[[it.x_col]] |>
-          # factors from table() must be first converted to character; otherwise, direct conversion to numeric converts to their integer positions.
-          as.character() |>
-          # Match the class restored in boot_ale_tbl, including Date boundaries.
-          cast(xd[[it.x_col]]$ceilings |> class())
-      }
-    }
-
     bsumm |>
       inner_join(
         xn_counts,
@@ -919,6 +846,19 @@ calc_ale <- function(
       )
   }  # boot_summary <- if (boot_it == 0)
 
+  # Restore the original coordinates and their classes after joining counts.
+  for (it.x_col in x_cols) {
+    if (xd[[it.x_col]]$x_type == 'numeric') {
+      it.labels <- bin_labels[[it.x_col]]
+      it.ceilings <- xd[[it.x_col]]$ceilings
+      boot_ale_tbl[[it.x_col]] <- it.ceilings[
+        match(boot_ale_tbl[[it.x_col]], it.labels)
+      ]
+      boot_summary[[it.x_col]] <- it.ceilings[
+        match(boot_summary[[it.x_col]], it.labels)
+      ]
+    }
+  }
 
   boot_summary <- boot_summary |>
     mutate(

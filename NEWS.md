@@ -10,6 +10,10 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 
 # ale (development version)
 
+## Bug fixes
+
+* `ALE()` preserves distinct numeric bin boundaries and their observation counts when the boundaries share the same default text representation (@Mark-iGit, #56).
+
 ## Under the hood
 
 * Completely cleaned up the test suite to be thorough yet minimalist.

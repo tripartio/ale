@@ -19,7 +19,7 @@ quantile_breaks <- function(values, intervals) {
   ))
 }
 
-test_that('default numeric bin limits apply by dimension (#noissue)', with_serial_binning({
+test_that('default numeric bin limits preserve distinct boundaries (#56)', with_serial_binning({
   # Reuse the trained GAM and extend its predictors so that unique values
   # do not cap the 1,000-interval default.
   bin_cars <- test_cars[rep(seq_len(nrow(test_cars)), length.out = 1002L), ]
@@ -27,6 +27,9 @@ test_that('default numeric bin limits apply by dimension (#noissue)', with_seria
     values <- range(test_cars[[it.column]])
     bin_cars[[it.column]] <- seq(values[1], values[2], length.out = nrow(bin_cars))
   }
+  # The minimum and first quantile are adjacent doubles with the same default
+  # text representation. Each of these boundaries has one observation.
+  bin_cars$wt[1:2] <- 1.5 + c(0, .Machine$double.eps)
   cars_ale <- ALE(
     test_gam, data = bin_cars, x_cols = ~ wt + wt:carb,
     p_values = NULL, output_stats = FALSE, silent = TRUE
@@ -35,10 +38,15 @@ test_that('default numeric bin limits apply by dimension (#noissue)', with_seria
   main_effect <- effects$d1$wt
   interaction <- effects$d2[['wt:carb']]
 
-  expect_equal(
-    list(breaks = main_effect$wt.ceil, count = sum(main_effect$.n)),
+  expect_identical(
+    list(
+      breaks = main_effect$wt.ceil,
+      first_counts = main_effect$.n[1:2],
+      count = sum(main_effect$.n)
+    ),
     list(
       breaks = quantile_breaks(bin_cars$wt, 1000L),
+      first_counts = c(1L, 1L),
       count = nrow(bin_cars)
     )
   )
