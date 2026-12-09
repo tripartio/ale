@@ -154,7 +154,7 @@ calc_ale <- function(
 
 
     # Create variables for this particular bootstrap sample
-    btit.X <- X[btit.row_idxs, ]  # bootstrapped X dataframe
+    btit.X <- X[btit.row_idxs, , drop = FALSE]  # keep one-column data frames
 
     if (length(constant_term) > 0L) {
       # One constant component makes the whole term zero, in every bootstrap.

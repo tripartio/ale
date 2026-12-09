@@ -13,6 +13,7 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 ## Bug fixes
 
 * `ALE()` preserves distinct numeric bin boundaries and their observation counts when the boundaries share the same default text representation (@Mark-iGit, #56).
+* `ALE()` calculates effects from base R data frames containing the outcome and a single predictor (@Mark-iGit, #60).
 
 ## Under the hood
 
