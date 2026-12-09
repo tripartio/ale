@@ -85,36 +85,17 @@ add_array_na.rm <- function(ary1, ary2, na.rm = TRUE) {
 
 
 # https://stackoverflow.com/a/45738946/2449926
-#' Rotate a matrix by a quarter turn
-#'
-#' @param x matrix. The matrix to rotate.
-#' @param clockwise logical(1). Whether to rotate clockwise.
-#' @returns A matrix with its row and column dimensions exchanged.
-#' @noRd
+# rotate a matrix
 rotate_2d <- function(x, clockwise = FALSE) {
-  transposed <- t(x)
   if (clockwise) {
-    transposed[, rev(seq_len(ncol(transposed))), drop = FALSE]
+    x |>
+      apply(2, rev) |>
+      t()
   } else {
-    transposed[rev(seq_len(nrow(transposed))), , drop = FALSE]
+    x |>
+      t() |>
+      apply(2, rev)
   }
-}
-
-#' Extract one matrix slice of a three-dimensional array
-#'
-#' @param x array. Three-dimensional array to slice.
-#' @param i.axis integer(1). Axis along which to take the slice, from 1 to 3.
-#' @param i.slice integer(1). Position of the slice along that axis.
-#' @returns A matrix with the two remaining dimensions in their original order.
-#' @noRd
-array_slice_matrix <- function(x, i.axis, i.slice) {
-  slice <- switch(
-    i.axis,
-    x[i.slice, , , drop = FALSE],
-    x[, i.slice, , drop = FALSE],
-    x[, , i.slice, drop = FALSE]
-  )
-  array(slice, dim = dim(slice)[-i.axis], dimnames = dimnames(slice)[-i.axis])
 }
 
 # nocov start
@@ -162,60 +143,72 @@ array_slice_matrix <- function(x, i.axis, i.slice) {
 # arr
 # rotate_3d(arr, axis = 'depth', clockwise = FALSE)
 
-#' Rotate a three-dimensional array around one axis
-#'
-#' @param x array. Three-dimensional array to rotate.
-#' @param axis character(1). Axis to keep fixed, one of "row", "column", or "depth".
-#' @inheritParams rotate_2d
-#' @returns A three-dimensional array with the two axes of rotation exchanged.
-#' @noRd
 rotate_3d <- function(
   x, axis = c('row', 'column', 'depth'), clockwise = FALSE
 ) {
   axis <- rlang::arg_match(axis)
-  dim_x <- dim(x)
+  # Rotate along the specified axis
   if (axis == 'row') {
-    # Rotate each column-depth slice, keeping its row fixed.
-    rotated_array <- array(0, dim_x[c(1, 3, 2)])
-    for (i.slice in seq_len(dim_x[1])) {
-      rotated_array[i.slice, , ] <- rotate_2d(
-        array_slice_matrix(x, 1L, i.slice), clockwise
-      )
-    }
-  } else if (axis == 'column') {
-    # Rotate each row-depth slice, keeping its column fixed.
-    rotated_array <- array(0, dim_x[c(3, 2, 1)])
-    for (i.slice in seq_len(dim_x[2])) {
-      rotated_array[, i.slice, ] <- rotate_2d(
-        array_slice_matrix(x, 2L, i.slice), clockwise
-      )
-    }
-  } else {
-    # Rotate each row-column slice, keeping its depth fixed.
-    rotated_array <- array(0, dim_x[c(2, 1, 3)])
-    for (i.slice in seq_len(dim_x[3])) {
-      rotated_array[, , i.slice] <- rotate_2d(
-        array_slice_matrix(x, 3L, i.slice), clockwise
-      )
+    # Rotate along the rows (rotate slices of x[i,,])
+    rotated_array <- array(0, dim = c(dim(x)[1], dim(x)[3], dim(x)[2]))
+    for (i in 1:dim(x)[1]) {
+      rotated_array[i,,] <- rotate_2d(x[i,,], clockwise)
     }
   }
+  else if (axis == 'column') {
+    # Rotate along the columns (rotate slices of x[,i,])
+    rotated_array <- array(0, dim = c(dim(x)[3], dim(x)[2], dim(x)[1]))
+    for (i in 1:dim(x)[2]) {
+      rotated_array[,i,] <- rotate_2d(x[,i,], clockwise)
+    }
+  }
+  else if (axis == 'depth') {
+    # Rotate along the depth (rotate slices of x[,,i])
+    rotated_array <- array(0, dim = c(dim(x)[2], dim(x)[1], dim(x)[3]))
+    for (i in 1:dim(x)[3]) {
+      rotated_array[,,i] <- rotate_2d(x[,,i], clockwise)
+    }
+  }
+  else {
+    stop("Invalid axis. Choose one of 'row', 'column', or 'depth'.")
+  }
 
-  rotated_array
+  return(rotated_array)
 }
 # nocov end
 
 
 
 # nocov start
-#' Rotate a three-dimensional array using Cartesian axis names
-#'
-#' @param axis character(1). Axis to keep fixed, one of "x", "y", or "z".
-#' @inheritParams rotate_3d
-#' @returns A three-dimensional array with the two axes of rotation exchanged.
-#' @noRd
 x_rotate_3d <- function(x, axis = c('x', 'y', 'z'), clockwise = FALSE) {
   axis <- rlang::arg_match(axis)
-  rotate_3d(x, switch(axis, x = 'row', y = 'column', z = 'depth'), clockwise)
+  # Rotate along the specified axis
+  if (axis == "x") {
+    # Rotate along the X-axis (rotate slices of x[i,,])
+    rotated_array <- array(0, dim = c(dim(x)[1], dim(x)[3], dim(x)[2]))
+    for (i in 1:dim(x)[1]) {
+      rotated_array[i,,] <- rotate_2d(x[i,,], clockwise)
+    }
+
+  } else if (axis == "y") {
+    # Rotate along the Y-axis (rotate slices of x[,i,])
+    rotated_array <- array(0, dim = c(dim(x)[3], dim(x)[2], dim(x)[1]))
+    for (i in 1:dim(x)[2]) {
+      rotated_array[,i,] <- rotate_2d(x[,i,], clockwise)
+    }
+
+  } else  if (axis == "z") {
+    # Rotate along the Z-axis (rotate slices of x[,,i])
+    rotated_array <- array(0, dim = c(dim(x)[2], dim(x)[1], dim(x)[3]))
+    for (i in 1:dim(x)[3]) {
+      rotated_array[,,i] <- rotate_2d(x[,,i], clockwise)
+    }
+
+  } else {
+    stop("Invalid axis. Choose one of 'x', 'y', or 'z'.")
+  }
+
+  return(rotated_array)
 }
 # nocov end
 
@@ -559,7 +552,7 @@ extract_3D_diags <- function(ray) {
 
   # Next, create diagonals with origin in the other depth levels and column 1.
   i.c <- 1
-  for (i.d in seq_len(dim_ray[3])[-1L]) {
+  for (i.d in 2:dim_ray[3]) {
     for (i.r in 1:dim_ray[1]) {
       diags[[i.dg]] <- find_diag(i.r, i.c, i.d)
       i.dg <- i.dg + 1
@@ -568,8 +561,8 @@ extract_3D_diags <- function(ray) {
 
   # And finally, create diagonals with origin in row 1 for the other columns (not 1) and depth levels (not 1).
   i.r <- 1
-  for (i.d in seq_len(dim_ray[3])[-1L]) {
-    for (i.c in seq_len(dim_ray[2])[-1L]) {
+  for (i.d in 2:dim_ray[3]) {
+    for (i.c in 2:dim_ray[2]) {
       diags[[i.dg]] <- find_diag(i.r, i.c, i.d)
       i.dg <- i.dg + 1
     }
@@ -660,24 +653,49 @@ intrapolate_3D <- function(ray, consolidate = TRUE) {
 
   dim_ray <- dim(ray)
 
+  dir_names <- c(
+    # orthodox directions
+    'row', 'col', 'depth',
+    # diagonals: front, north, west, back, south, east
+    'fnwbse', 'fswbne', 'fnebsw', 'fsebnw'
+  )
+
+  # Initialize list of intrapolation matrices from each direction
+  ip <- list()
+
   # Intrapolate by rows, columns, and depth.
-  # Stack the matrices for each direction along the sliced axis, then restore
-  # the original axis order. Explicit dimensions also keep 1-by-1 slices.
-  ip <- map(1:3, function(i.axis) {
-    stack_axes <- c((1:3)[-i.axis], i.axis)
-    map(seq_len(dim_ray[i.axis]), function(i.slice) {
-      slice <- array_slice_matrix(ray, i.axis, i.slice)
-      intrapolate_2D(slice, consolidate = FALSE)
-    }) |>
-      list_transpose(simplify = FALSE) |>
-      map(function(it.direction) {
-        stack <- array(
-          unlist(it.direction, use.names = FALSE), dim = dim_ray[stack_axes]
-        )
-        aperm(stack, order(stack_axes))
-      })
+  # See analogous note in intrapolate_2D about assignment of all rows and columns vs. diagonals.
+  ip$row <- map(1:dim_ray[1], \(i.r) {
+    intrapolate_2D(ray[i.r, , ], consolidate = FALSE)
   }) |>
-    set_names(c('row', 'col', 'depth'))
+    # Unpack the list and transpose back into dim_ray dimensions
+    list_transpose(simplify = FALSE) |>
+    map(\(it.direction) {
+      it.direction |>
+        simplify2array() |>
+        aperm(c(3, 1, 2))
+    })
+
+  ip$col <- map(1:dim_ray[2], \(i.c) {
+    intrapolate_2D(ray[, i.c, ], consolidate = FALSE)
+  }) |>
+    # Unpack the list and transpose back into dim_ray dimensions
+    list_transpose(simplify = FALSE) |>
+    map(\(it.direction) {
+      it.direction |>
+        simplify2array() |>
+        aperm(c(1, 3, 2))
+    })
+
+  ip$depth <- map(1:dim_ray[3], \(i.d) {
+    intrapolate_2D(ray[, , i.d], consolidate = FALSE)
+  }) |>
+    # Unpack the list and transpose back into dim_ray dimensions
+    list_transpose(simplify = FALSE) |>
+    map(\(it.direction) {
+      it.direction |>
+        simplify2array()  # no need to permute the depth further
+    })
 
   # Intrapolate by diagonals
   ip$diag$fnwbse <- ray |>

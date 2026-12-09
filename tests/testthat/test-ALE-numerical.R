@@ -1,4 +1,4 @@
-# Check numerical binning, bootstrap output, statistics, and plot customization.
+# Check numerical binning, imputation, bootstrap output, statistics, and plots.
 
 # Keep binning tests synchronous and restore state before other tests run.
 with_serial_binning <- function(code) {
@@ -342,4 +342,18 @@ test_that('ALE statistics handle a constant outcome reference (#noissue)', {
   actual <- get(result, stats = expected$statistic)[names(expected)] |>
     mutate(estimate = unname(estimate))
   expect_equal(actual, expected, tolerance = 1e-8)
+})
+
+test_that('nearest-neighbour imputation replaces a single missing cell (#60)', {
+  skip_if_not_installed('yaImpute')
+  effects <- matrix(c(NA_real_, 30, 7, 40, 50, 60), nrow = 2L)
+  bins <- list(
+    list(ceilings = 0:2, x_type = 'numeric'),
+    list(ceilings = 0:3, x_type = 'numeric')
+  )
+
+  # Moving one column is closer on the normalized grid than moving one row.
+  expected <- effects
+  expected[1, 1] <- 7
+  expect_identical(nn_na_delta_pred(effects, bins), expected)
 })
