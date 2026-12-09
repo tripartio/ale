@@ -130,20 +130,24 @@ test_that('the selected numeric dimension can supply the only limit (#noissue)',
   )
 
   interaction <- ALE(
-    test_gam, data = test_cars, x_cols = ~ wt:carb, max_num_bins = list(d2 = 3L),
+    test_gam, data = test_cars, x_cols = ~ wt:carb, max_num_bins = list(d2 = 1L),
     p_values = NULL, output_stats = FALSE, silent = TRUE
   )
-  interaction_effect <- get(interaction)
+  # A single interval on each axis leaves one row or column of weights after
+  # removing its minimum. The additive GAM has zero interaction effects.
+  interaction_effect <- get(interaction, ale_centre = 'zero')
   expect_equal(
     list(
       wt = unique(interaction_effect$wt.ceil),
       carb = unique(interaction_effect$carb.ceil),
-      count = sum(interaction_effect$.n)
+      count = sum(interaction_effect$.n),
+      effect = interaction_effect$.y
     ),
     list(
-      wt = quantile_breaks(test_cars$wt, 3),
-      carb = quantile_breaks(test_cars$carb, 3),
-      count = nrow(test_cars)
+      wt = range(test_cars$wt),
+      carb = range(test_cars$carb),
+      count = nrow(test_cars),
+      effect = numeric(4L)
     )
   )
 }))

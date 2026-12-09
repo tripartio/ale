@@ -618,7 +618,7 @@ calc_ale <- function(
       # x1$n_bins by (x2$n_bins+1) matrix of differenced ALE y values, differenced across X[[x1_col]]
       it.row_delta <- it.ale[2:x1$n_bins, , drop = FALSE] - it.ale[1:(x1$n_bins-1), , drop = FALSE]
       x12_counts.it.row_delta <-
-        x12_counts[-1, ] *
+        x12_counts[-1, , drop = FALSE] *
         (it.row_delta[, c(1, 1:(x2$n_bins-1)), drop = FALSE] + it.row_delta[, 1:x2$n_bins, drop = FALSE]) /
         2
       it.avg_row_delta <- rowSums(x12_counts.it.row_delta) / rowSums(x12_counts)[-1]
@@ -627,7 +627,7 @@ calc_ale <- function(
       # (x1$n_bins+1) by x2$n_bins matrix of differenced ALE y values, differenced across X[[x2_col]]
       it.col_delta <- it.ale[, 2:x2$n_bins, drop = FALSE] - it.ale[, 1:(x2$n_bins-1), drop = FALSE]
       x12_counts.it.col_delta <-
-        x12_counts[, -1] *
+        x12_counts[, -1, drop = FALSE] *
         (it.col_delta[c(1, 1:(x1$n_bins-1)), , drop = FALSE] + it.col_delta[1:x1$n_bins, , drop = FALSE]) /
         2
       it.avg_col_delta <- colSums(x12_counts.it.col_delta) / colSums(x12_counts)[-1]

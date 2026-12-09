@@ -109,6 +109,30 @@ test_that(
 )
 
 
+test_that('ModelBoot retains one-column samples and predictions (#60)', {
+  rows <- rep(seq_len(nrow(test_cars)), length.out = 501L)
+  data <- as.data.frame(test_cars['mpg'])[rows, , drop = FALSE]
+  fit <- stats::lm(mpg ~ 1, data = data)
+  mb <- ModelBoot(
+    fit, data = data, y_col = 'mpg', boot_it = 1L,
+    output_ale = FALSE, output_boot_data = TRUE, ale_p = NULL,
+    silent = TRUE
+  )
+
+  # An intercept-only fit predicts the mean of the bootstrap sample.
+  boot_rows <- mb@boot_data$row_idxs[[2L]]
+  oob_rows <- setdiff(seq_len(nrow(data)), boot_rows)
+  expected_mae <- mean(abs(data$mpg[oob_rows] - mean(data$mpg[boot_rows])))
+  expect_equal(mb@boot_data$perf[[2L]]$mae, expected_mae)
+
+  sample <- mb@params$data$data_sample
+  expect_identical(
+    list(rows = nrow(sample), data = sample),
+    list(rows = 500L, data = data[rownames(sample), , drop = FALSE])
+  )
+})
+
+
 test_that(
   'binary ModelBoot returns surrogate p-values and bootstrap accuracy (#noissue)', {
     mb <- ModelBoot(

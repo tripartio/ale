@@ -14,6 +14,7 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 
 * `ALE()` preserves distinct numeric bin boundaries and their observation counts when the boundaries share the same default text representation (@Mark-iGit, #56).
 * `ALE()` calculates effects from base R data frames containing the outcome and a single predictor (@Mark-iGit, #60).
+* `ModelBoot()` supports outcome-only base R data frames for intercept-only models when `output_ale = FALSE`, including held-out predictions and saved data samples (#60).
 
 ## Under the hood
 
