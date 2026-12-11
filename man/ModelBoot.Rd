@@ -121,7 +121,7 @@ A list of bootstrapped ALE results using default \code{\link[=ALE]{ALE()}} setti
 A \code{tibble} of bootstrap results. Each row represents a bootstrap iteration. \code{NULL} if \code{boot_data} argument is \code{FALSE}. The columns are:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{  * `it`: the specific bootstrap iteration from 0 to `boot_it` iterations. Iteration 0 is the results from the full dataset (not bootstrapped).
-  * `row_idxs`: the row indexes for the bootstrapped sample for that iteration. To save space, the row indexes are returned rather than the full datasets. So, for example, iteration i's bootstrap sample can be reproduced by `data[ModelBoot_obj@boot_data$row_idxs[[2]], ]` where `data` is the dataset and `ModelBoot_obj` is the result of `ModelBoot()`.
+  * `row_idxs`: the row indexes for the bootstrapped sample for that iteration. To save space, the row indexes are returned rather than the full datasets. For example, use `data[ModelBoot_obj@boot_data$row_idxs[[2]], , drop = FALSE]` to reproduce the first bootstrap sample, where `data` is the dataset and `ModelBoot_obj` is the result of `ModelBoot()`.
   * `model`: the model object trained on that iteration.
   * `ale`: the results of `ALE()` on that iteration.
   * `tidy`: the results of `broom::tidy(model)` on that iteration.

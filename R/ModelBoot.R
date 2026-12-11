@@ -69,7 +69,7 @@
 #'     A `tibble` of bootstrap results. Each row represents a bootstrap iteration. `NULL` if `boot_data` argument is `FALSE`. The columns are:
 #'
 #'       * `it`: the specific bootstrap iteration from 0 to `boot_it` iterations. Iteration 0 is the results from the full dataset (not bootstrapped).
-#'       * `row_idxs`: the row indexes for the bootstrapped sample for that iteration. To save space, the row indexes are returned rather than the full datasets. So, for example, iteration i's bootstrap sample can be reproduced by `data[ModelBoot_obj@boot_data$row_idxs[[2]], ]` where `data` is the dataset and `ModelBoot_obj` is the result of `ModelBoot()`.
+#'       * `row_idxs`: the row indexes for the bootstrapped sample for that iteration. To save space, the row indexes are returned rather than the full datasets. For example, use `data[ModelBoot_obj@boot_data$row_idxs[[2]], , drop = FALSE]` to reproduce the first bootstrap sample, where `data` is the dataset and `ModelBoot_obj` is the result of `ModelBoot()`.
 #'       * `model`: the model object trained on that iteration.
 #'       * `ale`: the results of `ALE()` on that iteration.
 #'       * `tidy`: the results of `broom::tidy(model)` on that iteration.
@@ -498,7 +498,7 @@ ModelBoot <- new_class(
       tryCatch(
         {
           # btit.data: this particular bootstrap sample
-          btit.data <- data[btit.idxs, ]
+          btit.data <- data[btit.idxs, , drop = FALSE]
 
           # If model_call_string was provided, prefer it to automatic detection
           if (!is.null(model_call_string)) {
@@ -622,7 +622,7 @@ ModelBoot <- new_class(
           }
 
           # Create OOB dataset
-          data_oob <- data[oob_idxs, ] |>
+          data_oob <- data[oob_idxs, , drop = FALSE] |>
             # Set any factors with levels not in the original dataset to NA otherwise models cannot predict on unseen factor levels.
             # This is a problem that plagues bootstrapping, which trains on only around 63.8% of the full dataset on each iteration.
             imap(\(it.col, it.col_name) {
@@ -1074,7 +1074,7 @@ ModelBoot <- new_class(
                     # The levels of the first category of the full data ALE are canonical for all bootstrap iterations.
                     # Note: column 1 is the x column
                     bin_levels <- full_ale@effect[[it.cat]]$ale[[it.d]][[it.term_name]][
-                      , it.ordinal_x_col
+                      it.ordinal_x_col
                     ] |>
                       map(\(it.col) {
                         it.col |>

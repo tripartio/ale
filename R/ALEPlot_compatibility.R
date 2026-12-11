@@ -67,8 +67,8 @@ nn_na_delta_pred <- function(dp, xd) {
       (`$`)(knnIndexDist) |>
       (`[`)(, 1)
 
-    # drop = FALSE needed to prevent occasionally collapsing into a vector
-    dp[na_delta_idx] <- dp[not_na_delta_idx[na_nbrs,], drop = FALSE]
+    # Keep one row per neighbour, with its row and column coordinates.
+    dp[na_delta_idx] <- dp[not_na_delta_idx[na_nbrs, , drop = FALSE]]
   } # end if (nrow(na_delta_idx) > 0)
 
   dp

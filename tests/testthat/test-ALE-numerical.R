@@ -1,4 +1,4 @@
-# Check numerical binning, bootstrap output, statistics, and plot customization.
+# Check numerical binning, imputation, bootstrap output, statistics, and plots.
 
 # Keep binning tests synchronous and restore state before other tests run.
 with_serial_binning <- function(code) {
@@ -130,20 +130,24 @@ test_that('the selected numeric dimension can supply the only limit (#noissue)',
   )
 
   interaction <- ALE(
-    test_gam, data = test_cars, x_cols = ~ wt:carb, max_num_bins = list(d2 = 3L),
+    test_gam, data = test_cars, x_cols = ~ wt:carb, max_num_bins = list(d2 = 1L),
     p_values = NULL, output_stats = FALSE, silent = TRUE
   )
-  interaction_effect <- get(interaction)
+  # A single interval on each axis leaves one row or column of weights after
+  # removing its minimum. The additive GAM has zero interaction effects.
+  interaction_effect <- get(interaction, ale_centre = 'zero')
   expect_equal(
     list(
       wt = unique(interaction_effect$wt.ceil),
       carb = unique(interaction_effect$carb.ceil),
-      count = sum(interaction_effect$.n)
+      count = sum(interaction_effect$.n),
+      effect = interaction_effect$.y
     ),
     list(
-      wt = quantile_breaks(test_cars$wt, 3),
-      carb = quantile_breaks(test_cars$carb, 3),
-      count = nrow(test_cars)
+      wt = range(test_cars$wt),
+      carb = range(test_cars$carb),
+      count = nrow(test_cars),
+      effect = numeric(4L)
     )
   )
 }))
@@ -338,4 +342,18 @@ test_that('ALE statistics handle a constant outcome reference (#noissue)', {
   actual <- get(result, stats = expected$statistic)[names(expected)] |>
     mutate(estimate = unname(estimate))
   expect_equal(actual, expected, tolerance = 1e-8)
+})
+
+test_that('nearest-neighbour imputation replaces a single missing cell (#60)', {
+  skip_if_not_installed('yaImpute')
+  effects <- matrix(c(NA_real_, 30, 7, 40, 50, 60), nrow = 2L)
+  bins <- list(
+    list(ceilings = 0:2, x_type = 'numeric'),
+    list(ceilings = 0:3, x_type = 'numeric')
+  )
+
+  # Moving one column is closer on the normalized grid than moving one row.
+  expected <- effects
+  expected[1, 1] <- 7
+  expect_identical(nn_na_delta_pred(effects, bins), expected)
 })

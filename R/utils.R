@@ -339,7 +339,7 @@ params_data <- function(
     .set_seed(seed)
     sample_rows <- sample(1:n_rows, sample_size)
 
-    data <- data[sample_rows, ]
+    data <- data[sample_rows, , drop = FALSE]
     y_vals <- y_vals[sample_rows, , drop = FALSE]
   }
 
