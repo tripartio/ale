@@ -71,6 +71,19 @@ Keep build/check artifacts outside the source checkout when practical by buildin
 
 Follow `AGENTS.md` for error and warning diagnosis, remediation attempts, reruns, notes, and reporting. For changes to tests, report the distinct behavior protected, fixture reuse, any exceptions, and changes to expectation sites or constructor calls. Report test results and verification limitations. Identify missing tools or dependencies from actual command failures. Do not run Air or lintr as part of these checks.
 
+### Render pkgdown articles
+
+For every requested full package check, render all pkgdown articles after the package build and check. Use a disposable copy of the complete source tree at the revision under test and the website dependencies and Quarto version from the [pkgdown workflow](../../../.github/workflows/pkgdown.yaml).
+
+Set `check_library` to the absolute path of the `ale.Rcheck` directory containing the installed package. If that installation is unavailable, install the same source archive into a temporary R library and use that library's absolute path. From the disposable source root, run the article render with that library first in `R_LIBS` so Quarto loads the package under test.
+
+```bash
+R_LIBS="$check_library${R_LIBS:+:$R_LIBS}" Rscript --quiet --vanilla \
+  -e 'pkgdown::build_articles(lazy = FALSE, quiet = FALSE, preview = FALSE)'
+```
+
+Report the article render result alongside the CRAN-style check. If rendering fails, give the error and identify the article and chunk when available. If rendering is blocked, report the specific missing prerequisite or unavailable resource.
+
 ## Useful testthat patterns
 
 Use Edition 3 expectations such as `expect_equal()` with a meaningful tolerance for numeric results and `expect_identical()` for exact contracts. Compare the substantive output, including any names, shape, or class that matter to the public contract. Follow the exclusions for condition and smoke checks in `regression-tests`, including when updating older code. Follow the test namespace rules in `STYLE.md`. Use `withr::local_*()` for temporary state and `local_mocked_bindings()` only where mocking is necessary.
