@@ -12,6 +12,13 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 
 * We have added a **Shiny app that can be used to browse the `ale` data object**. It is accessed with the new `browse_ale()` function. It is implemented as a [Shiny module](https://mastering-shiny.org/scaling-modules.html) with `aleBrowserUI()` as the UI function and `aleBrowserServer()` as the corresponding server function. So, it can be embedded in other Shiny apps or in dynamic [Quarto](https://quarto.org/docs/interactive/shiny/) or [R Markdown](https://bookdown.org/yihui/rmarkdown/shiny-embedded.html) documents.
 
+## Bug fixes
+
+* `ALE()` preserves distinct numeric bin boundaries and their observation counts when the boundaries share the same default text representation (@Mark-iGit, #56).
+* `ALE()` calculates effects from base R data frames containing the outcome and a single predictor (@Mark-iGit, #60).
+* `ModelBoot()` supports outcome-only base R data frames for intercept-only models when `output_ale = FALSE`, including held-out predictions and saved data samples (#60).
+* `rotate_2d()`, `rotate_3d()`, `x_rotate_3d()`, `intrapolate_2D()`, and `intrapolate_3D()` preserve singleton dimensions. `extract_3D_diags()` returns each valid diagonal origin once (#62).
+
 ## Under the hood
 
 * Completely cleaned up the test suite to be thorough yet minimalist.
