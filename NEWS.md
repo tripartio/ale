@@ -16,13 +16,18 @@ A major change in this version is the formal distinction between composite and d
 
 * [ALE()] now calculates composite ALE (including statistics) for 2D interactions, along with the distinct ALE it originally calculated. 1D ALE still calculates only composite ALE. A consequence of this mixture of all composition is that `get()` and `plot()` now return composite ALE by default, even for 2D interactions. Distinct ALE must now be requested explicitly with the `comp` argument.
 
+## Bug fixes
+
+* `ALE()` preserves distinct numeric bin boundaries and their observation counts when the boundaries share the same default text representation (@Mark-iGit, #56).
+* `ALE()` calculates effects from base R data frames containing the outcome and a single predictor (@Mark-iGit, #60).
+* `ModelBoot()` supports outcome-only base R data frames for intercept-only models when `output_ale = FALSE`, including held-out predictions and saved data samples (#60).
+* `rotate_2d()`, `rotate_3d()`, `x_rotate_3d()`, `intrapolate_2D()`, and `intrapolate_3D()` preserve singleton dimensions. `extract_3D_diags()` returns each valid diagonal origin once (#62).
+* The composite and distinct ALE structure supports zero estimates for constant terms, retained bootstrap iterations, late statistics and p-values, and plot retrieval and customization.
+
+
 ## Under the hood
 
 * Completely cleaned up the test suite to be thorough yet minimalist.
-
-## Bug fixes
-
-* The composite and distinct ALE structure supports zero estimates for constant terms, retained bootstrap iterations, late statistics and p-values, and plot retrieval and customization.
 
 
 # ale 0.6.0

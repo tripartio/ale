@@ -22,8 +22,7 @@ bibentry(
   author = person('Chitu', 'Okoli'),
   title = "Reliable Inference from Human-Centred Datasets with Accumulated Local Effects",
   booktitle = "2024 INFORMS Annual Meeting",
-  year = "2024",
-  url = "https://meetings.informs.org/wordpress/seattle2024/agenda/"
+  year = "2024"
 )
 
 bibentry(

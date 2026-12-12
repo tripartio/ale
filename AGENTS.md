@@ -32,13 +32,14 @@ The shared definitions live in `.agents/skills/`, a native discovery location fo
 
 ## Approval requirements
 
+- For a bug fix, first run the minimal reproducible example (MRE) and report the outcome or any blocker. For every bug fix and requested new feature, present the proposed strategy to the user, explicitly ask for approval, and wait for that approval before attempting implementation. This includes exploratory patches and tests for the proposed change.
 - Before changing the combined behavior of selection arguments, explain the current behavior, proposed behavior, and user/backward-compatibility implications, then obtain explicit confirmation. Follow the API policy in `STYLE.md`.
 - Each new individual test must run within five seconds, including attributable new setup/fixture work. Obtain explicit permission before introducing a necessary slower test; do not hide its cost in shared setup.
 - Discuss any new package dependency with the maintainer before adding it.
 
 ## Development and verification
 
-1. Inspect the affected code and existing tests first, including `tests/testthat/helper.R`. Before coding, plan fixture reuse and distinct output assertions using `tdd-workflow`. For a bug, run the supplied MRE or construct a small deterministic reproduction using existing resources where possible.
+1. Inspect the affected code and existing tests first, including `tests/testthat/helper.R`. Before coding, plan fixture reuse and distinct output assertions using `tdd-workflow`. For a bug, run the supplied MRE or construct a small deterministic reproduction using existing resources where possible. When a confirmed bug exposes an input edge case missing from the test suite, include in the proposed strategy a minimal regression test or test-suite adjustment that exercises those inputs. Prefer adapting a suitable existing test or fixture and strengthening its public output checks. Follow the [approval requirements](#approval-requirements) before implementing a fix or feature.
 2. Make focused changes following `STYLE.md`. Keep regression tests to a minimal set of substantive output checks. Follow [regression-tests](.agents/skills/regression-tests/SKILL.md) for what to test and its narrow exceptions, and [tdd-workflow](.agents/skills/tdd-workflow/SKILL.md) for reviewing existing coverage before adding assertions and for verifying changes. Do not update all dependencies as a routine task step.
 3. Regenerate roxygen documentation when documentation or documented interfaces change, following the `document` skill. Never edit generated `man/*.Rd` or `NAMESPACE` by hand. Review source documentation rather than treating `.Rd` output as ordinary source review material, while verifying generation succeeds and corresponds to the source.
 4. Add a `NEWS.md` entry for meaningful user-facing functionality, fixes, behavior, or API changes; omit insignificant internal changes.
@@ -46,4 +47,4 @@ The shared definitions live in `.agents/skills/`, a native discovery location fo
 6. Inspect every ERROR, WARNING, and NOTE. Investigate and attempt to resolve errors and warnings associated with the changes; make at least two genuine remediation attempts before declaring one unfixable unless an environmental or permission blocker prevents further work. Each meaningful correction requires rerunning relevant tests and the full check. Report pre-existing unrelated problems without expanding scope. Record NOTES without trying to resolve them in the standard workflow.
 7. Report changes, tests and results, full check results, all NOTES, unresolved errors/warnings and remediation attempts, and checks that could not run with their specific blockers. Never claim a check passed unless it actually completed successfully.
 
-For a request only to check a branch, fetch and check its latest remote commit without modifying repository source files. Report findings and limitations; propose corrections rather than implementing them unless requested.
+For a request only to check a branch, fetch and check its latest remote commit without modifying repository source files. For a full package check, follow the `tdd-workflow` procedure, including [rendering the pkgdown articles](.agents/skills/tdd-workflow/SKILL.md#render-pkgdown-articles). Report findings and limitations; propose corrections rather than implementing them unless requested.

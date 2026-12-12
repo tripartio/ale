@@ -65,6 +65,11 @@ if (length(values) > 0L) {
 }
 ```
 
+## Subsetting
+
+- Preserve dimensions explicitly when the result is used as a data frame, matrix, or array. Use `drop = FALSE` for row and multidimensional slices, and `data[cols]` for data-frame column subsets. Use `data[[col]]` to extract the contents of a single column.
+- When taking a lower-rank slice of an array, remove only the axes the caller selected for removal. Keep the remaining axes even when their lengths are one. Protect supported singleton shapes with output assertions where the dimensions affect the result.
+
 ## Test files
 
 - Begin each `tests/testthat/test-*.R` file with a comment explaining what unites the tests in that file. Preserve these comments during cleanup and update them if the file's purpose changes.

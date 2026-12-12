@@ -1,6 +1,6 @@
 # Check surrogate p-value distributions and their downstream inference.
 
-test_that('Surrogate ALEpDist preserves original predictions (#noissue)', {
+test_that('Surrogate ALEpDist preserves predictions for single-predictor ALE (#60)', {
   # Use enough overlapping binary outcomes to keep the random refits stable.
   data <- test_cars[1:24, c('vs', 'wt')]
   formula <- stats::as.formula('vs ~ wt', env = globalenv())
@@ -16,13 +16,15 @@ test_that('Surrogate ALEpDist preserves original predictions (#noissue)', {
   )
   result <- ALE(
     fit,
-    data = data,
+    data = as.data.frame(data),
     x_cols = 'wt',
     pred_type = 'link',
     p_values = distribution,
     aler_alpha = c(0.0975, 0.19),
     silent = TRUE
   )
+
+  expect_equal(sum(get(result, 'wt')$.n), nrow(data))
 
   # Surrogate refits use response-scale predictions. The saved settings and
   # residuals must still describe the original model on its requested scale.
