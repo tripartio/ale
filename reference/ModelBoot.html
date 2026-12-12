@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ale</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.20261211</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -188,12 +188,12 @@ complete signature and class-specific arguments.</p>
 <dt>boot_data</dt>
 <dd><p>A <code>tibble</code> of bootstrap results. Each row represents a bootstrap iteration. <code>NULL</code> if <code>boot_data</code> argument is <code>FALSE</code>. The columns are:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>  <span class="sc">*</span> <span class="st">`</span><span class="at">it</span><span class="st">`</span><span class="sc">:</span> the specific bootstrap iteration from <span class="dv">0</span> to <span class="st">`</span><span class="at">boot_it</span><span class="st">`</span> iterations. Iteration <span class="dv">0</span> is the results from the full <span class="fu">dataset</span> (not bootstrapped).</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="sc">*</span> <span class="st">`</span><span class="at">row_idxs</span><span class="st">`</span><span class="sc">:</span> the row indexes <span class="cf">for</span> the bootstrapped sample <span class="cf">for</span> that iteration. To save space, the row indexes are returned rather than the full datasets. So, <span class="cf">for</span> example, iteration i<span class="st">'s bootstrap sample can be reproduced by `data[ModelBoot_obj@boot_data$row_idxs[[2]], ]` where `data` is the dataset and `ModelBoot_obj` is the result of `ModelBoot()`.</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="st">  * `model`: the model object trained on that iteration.</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="st">  * `ale`: the results of `ALE()` on that iteration.</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="st">  * `tidy`: the results of `broom::tidy(model)` on that iteration.</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="st">  * `stats`: the results of `broom::glance(model)` on that iteration.</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="st">  * `perf`: performance measures on the entire dataset. These are the measures specified above for regression and classification models.</span></span></code></pre><p></p></div></dd>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="sc">*</span> <span class="st">`</span><span class="at">row_idxs</span><span class="st">`</span><span class="sc">:</span> the row indexes <span class="cf">for</span> the bootstrapped sample <span class="cf">for</span> that iteration. To save space, the row indexes are returned rather than the full datasets. For example, use <span class="st">`</span><span class="at">data[ModelBoot_obj@boot_data$row_idxs[[2]], , drop = FALSE]</span><span class="st">`</span> to reproduce the first bootstrap sample, where <span class="st">`</span><span class="at">data</span><span class="st">`</span> is the dataset and <span class="st">`</span><span class="at">ModelBoot_obj</span><span class="st">`</span> is the result of <span class="st">`</span><span class="at">ModelBoot()</span><span class="st">`</span>.</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="sc">*</span> <span class="st">`</span><span class="at">model</span><span class="st">`</span><span class="sc">:</span> the model object trained on that iteration.</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="sc">*</span> <span class="st">`</span><span class="at">ale</span><span class="st">`</span><span class="sc">:</span> the results of <span class="st">`</span><span class="at">ALE()</span><span class="st">`</span> on that iteration.</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="sc">*</span> <span class="st">`</span><span class="at">tidy</span><span class="st">`</span><span class="sc">:</span> the results of <span class="st">`</span><span class="at">broom::tidy(model)</span><span class="st">`</span> on that iteration.</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  <span class="sc">*</span> <span class="st">`</span><span class="at">stats</span><span class="st">`</span><span class="sc">:</span> the results of <span class="st">`</span><span class="at">broom::glance(model)</span><span class="st">`</span> on that iteration.</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="sc">*</span> <span class="st">`</span><span class="at">perf</span><span class="st">`</span><span class="sc">:</span> performance measures on the entire dataset. These are the measures specified above <span class="cf">for</span> regression and classification models.</span></code></pre><p></p></div></dd>
 
 
 <dt>params</dt>

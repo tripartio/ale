@@ -37,11 +37,6 @@ We begin by loading the necessary libraries.
 ``` r
 
 library(ale)
-#> 
-#> Attaching package: 'ale'
-#> The following object is masked from 'package:base':
-#> 
-#>     get
 ```
 
 ## 2 attitude dataset

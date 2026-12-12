@@ -2,7 +2,33 @@
 
 ## ale (development version)
 
+### Bug fixes
+
+- [`ALE()`](https://tripartio.github.io/ale/reference/ALE.md) preserves
+  distinct numeric bin boundaries and their observation counts when the
+  boundaries share the same default text representation
+  ([@Mark-iGit](https://github.com/Mark-iGit),
+  [\#56](https://github.com/tripartio/ale/issues/56)).
+- [`ALE()`](https://tripartio.github.io/ale/reference/ALE.md) calculates
+  effects from base R data frames containing the outcome and a single
+  predictor ([@Mark-iGit](https://github.com/Mark-iGit),
+  [\#60](https://github.com/tripartio/ale/issues/60)).
+- [`ModelBoot()`](https://tripartio.github.io/ale/reference/ModelBoot.md)
+  supports outcome-only base R data frames for intercept-only models
+  when `output_ale = FALSE`, including held-out predictions and saved
+  data samples ([\#60](https://github.com/tripartio/ale/issues/60)).
+- `rotate_2d()`, `rotate_3d()`, `x_rotate_3d()`, `intrapolate_2D()`, and
+  `intrapolate_3D()` preserve singleton dimensions. `extract_3D_diags()`
+  returns each valid diagonal origin once
+  ([\#62](https://github.com/tripartio/ale/issues/62)).
+
+### Under the hood
+
+- Completely cleaned up the test suite to be thorough yet minimalist.
+
 ## ale 0.6.0
+
+CRAN release: 2026-11-20
 
 ### New features
 

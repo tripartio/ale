@@ -12,30 +12,8 @@ We begin by loading the necessary libraries.
 ``` r
 
 library(ale)
-```
-
-
-    Attaching package: 'ale'
-
-    The following object is masked from 'package:base':
-
-        get
-
-``` r
-
 library(dplyr)
 ```
-
-
-    Attaching package: 'dplyr'
-
-    The following objects are masked from 'package:stats':
-
-        filter, lag
-
-    The following objects are masked from 'package:base':
-
-        intersect, setdiff, setequal, union
 
 ## 1 `var_cars`: modified `mtcars` dataset (Motor Trend Car Road Tests)
 

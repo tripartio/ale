@@ -27,8 +27,7 @@ classical techniques based on accumulated local effects (ALE).” *arXiv*,
     }
 
 Okoli C (2024). “Reliable Inference from Human-Centred Datasets with
-Accumulated Local Effects.” Conference,
-<https://meetings.informs.org/wordpress/seattle2024/agenda/>.
+Accumulated Local Effects.” Conference.
 
     @Unpublished{aleinforms24,
       note = {Conference},
@@ -36,7 +35,6 @@ Accumulated Local Effects.” Conference,
       title = {Reliable Inference from Human-Centred Datasets with Accumulated Local Effects},
       booktitle = {2024 INFORMS Annual Meeting},
       year = {2024},
-      url = {https://meetings.informs.org/wordpress/seattle2024/agenda/},
     }
 
 Okoli C (2024). “Model-Agnostic Interpretability: Effect Size Measures
@@ -54,12 +52,12 @@ from Accumulated Local Effects (ALE).” Conference,
 
 Okoli C (2026). *ale: Interpretable Machine Learning and Statistical
 Inference with Accumulated Local Effects (ALE)*. R package version
-0.6.0, <https://CRAN.R-project.org/package=ale>.
+0.6.0.20261211, <https://CRAN.R-project.org/package=ale>.
 
     @Manual{,
       title = {ale: Interpretable Machine Learning and Statistical Inference with Accumulated Local Effects (ALE)},
       author = {Chitu Okoli},
       year = {2026},
-      note = {R package version 0.6.0},
+      note = {R package version 0.6.0.20261211},
       url = {https://CRAN.R-project.org/package=ale},
     }

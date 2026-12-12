@@ -61,6 +61,11 @@ the linked file directly and report the limitation.
 
 ## Approval requirements
 
+- For a bug fix, first run the minimal reproducible example (MRE) and
+  report the outcome or any blocker. For every bug fix and requested new
+  feature, present the proposed strategy to the user, explicitly ask for
+  approval, and wait for that approval before attempting implementation.
+  This includes exploratory patches and tests for the proposed change.
 - Before changing the combined behavior of selection arguments, explain
   the current behavior, proposed behavior, and
   user/backward-compatibility implications, then obtain explicit
@@ -78,12 +83,20 @@ the linked file directly and report the limitation.
     `tests/testthat/helper.R`. Before coding, plan fixture reuse and
     distinct output assertions using `tdd-workflow`. For a bug, run the
     supplied MRE or construct a small deterministic reproduction using
-    existing resources where possible.
-2.  Make focused changes following `STYLE.md`. When creating, modifying,
-    or removing tests, follow `regression-tests` for testing policy and
-    `tdd-workflow` for implementation and verification procedures.
-    Test-first development is useful when it helps, but is not mandatory
-    for every edit. Do not update all dependencies as a routine task
+    existing resources where possible. When a confirmed bug exposes an
+    input edge case missing from the test suite, include in the proposed
+    strategy a minimal regression test or test-suite adjustment that
+    exercises those inputs. Prefer adapting a suitable existing test or
+    fixture and strengthening its public output checks. Follow the
+    [approval requirements](#approval-requirements) before implementing
+    a fix or feature.
+2.  Make focused changes following `STYLE.md`. Keep regression tests to
+    a minimal set of substantive output checks. Follow
+    [regression-tests](https://tripartio.github.io/ale/.agents/skills/regression-tests/SKILL.md)
+    for what to test and its narrow exceptions, and
+    [tdd-workflow](https://tripartio.github.io/ale/.agents/skills/tdd-workflow/SKILL.md)
+    for reviewing existing coverage before adding assertions and for
+    verifying changes. Do not update all dependencies as a routine task
     step.
 3.  Regenerate roxygen documentation when documentation or documented
     interfaces change, following the `document` skill. Never edit
@@ -113,6 +126,9 @@ the linked file directly and report the limitation.
     passed unless it actually completed successfully.
 
 For a request only to check a branch, fetch and check its latest remote
-commit without modifying repository source files. Report findings and
-limitations; propose corrections rather than implementing them unless
-requested.
+commit without modifying repository source files. For a full package
+check, follow the `tdd-workflow` procedure, including [rendering the
+pkgdown
+articles](https://tripartio.github.io/ale/.agents/skills/tdd-workflow/SKILL.html#render-pkgdown-articles).
+Report findings and limitations; propose corrections rather than
+implementing them unless requested.

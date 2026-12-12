@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ale</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.20261211</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,54 +69,18 @@
 
     <p>Accumulated local effects (ALE) was developed by Daniel Apley and Jingyu Zhu <a href="doi:10.1111/rssb.12377" class="uri">doi:10.1111/rssb.12377</a> as a global explanation approach for interpretable machine learning (IML). However, the <a href="ale-intro.html"><code>ale</code> package</a> aims to extend it for statistical inference, among other extensions. This vignette introduces the extensions of ALE for statistical inference. In particular, we present some effect size measures specific to ALE. We introduce these statistics in detail in a working paper: Okoli, Chitu. 2023. “Statistical Inference Using Machine Learning and Classical Techniques Based on Accumulated Local Effects (ALE).” arXiv. <a href="doi:10.48550/arXiv.2310.09877" class="uri">doi:10.48550/arXiv.2310.09877</a>. Please note that they might be further refined after peer review.</p>
 <p>We begin by loading the necessary libraries.</p>
-<div class="cell" data-messages="false">
+<div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">mgcv</span><span class="op">)</span>   <span class="co"># for datasets and the gam function</span></span></code></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Loading required package: nlme</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>This is mgcv 1.9-4. For overview type '?mgcv'.</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span>  <span class="co"># for data manipulation</span></span></code></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>
-Attaching package: 'dplyr'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>The following object is masked from 'package:nlme':
-
-    collapse</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>The following objects are masked from 'package:stats':
-
-    filter, lag</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>The following objects are masked from 'package:base':
-
-    intersect, setdiff, setequal, union</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tripartio/ale" class="external-link">ale</a></span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>
-Attaching package: 'ale'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>The following object is masked from 'package:base':
-
-    get</code></pre>
-</div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">mgcv</span><span class="op">)</span>   <span class="co"># for datasets and the gam function</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span>  <span class="co"># for data manipulation</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tripartio/ale" class="external-link">ale</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 <section class="level2" data-number="1"><h2 data-number="1" id="example-dataset">
 <span class="header-section-number">1</span> Example dataset<a class="anchor" aria-label="anchor" href="#example-dataset"></a>
 </h2>
 <p>We will demonstrate ALE statistics using a dataset composed and transformed from the <code>mgcv</code> package. This package is required to create the generalized additive model (GAM) that we will use for this demonstration. (Strictly speaking, the source datasets are in the <code>nlme</code> package, which is loaded automatically when we load the <code>mgcv</code> package.) Here is the code to generate the data that we will work with:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Create and prepare the data</span></span>
 <span></span>
 <span><span class="co"># Specific seed chosen to illustrate the spuriousness of the random variable</span></span>
@@ -250,7 +214,7 @@ $ rand_norm      &lt;dbl&gt; 0.26960598, -0.62998541, 0.86865983, 1.72719552, 0.
 <p>Of particular note is the variable <code>rand_norm</code>. We have added this completely random variable (with a normal distribution) to demonstrate what randomness looks like in our analysis. (However, we selected the specific random seed of 6 because it highlights some particularly interesting points.)</p>
 <p>The outcome variable that is the focus of our analysis is <code>math_avg</code>, the average mathematics achievement scores of all students in each school. Here are its descriptive statistics:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">math</span><span class="op">$</span><span class="va">math_avg</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
@@ -263,7 +227,7 @@ $ rand_norm      &lt;dbl&gt; 0.26960598, -0.62998541, 0.86865983, 1.72719552, 0.
 <p>Now we create a model and compute statistics on it. Because this is a <a href="ale-small-datasets.html">relatively small dataset</a>, we will carry out full model bootstrapping with a <code>ModelBoot</code> object.</p>
 <p>First, we create a generalized additive model (GAM) so that we can capture non-linear relationships in the data.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gam_math</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">gam</a></span><span class="op">(</span></span>
 <span>     <span class="va">math_avg</span> <span class="op">~</span> <span class="va">public</span> <span class="op">+</span> <span class="va">high_minority</span> <span class="op">+</span></span>
 <span>     <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html" class="external-link">s</a></span><span class="op">(</span><span class="va">size</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html" class="external-link">s</a></span><span class="op">(</span><span class="va">academic_ratio</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html" class="external-link">s</a></span><span class="op">(</span><span class="va">female_ratio</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/mgcv/man/s.html" class="external-link">s</a></span><span class="op">(</span><span class="va">mean_ses</span><span class="op">)</span> <span class="op">+</span> </span>
@@ -305,13 +269,13 @@ GCV score: 2.158011     </code></pre>
 <p>To avoid having to repeat this procedure several times (as would be the case when you are doing exploratory analyses), we can create a <code>ALEpDist</code> object that can be run once for a given model-dataset pair. The <code>ALEpDist</code> object is used to generate p-values based on statistics for any variable from the same model-dataset pair. It generates these p-values when passed to the <code><a href="../reference/ALE.html">ALE()</a></code> or <code><a href="../reference/ModelBoot.html">ModelBoot()</a></code> constructors. For very large datasets, the process of generating the <code>ALEpDist</code> object could be sped up by only using a subset of the data and by running fewer than 1,000 random iterations by setting the <code>rand_it</code> argument. However, the <code><a href="../reference/ALEpDist.html">ALEpDist()</a></code> constructor will not allow fewer than 100 iterations, otherwise the p-values thus generated would be meaningless.)</p>
 <p>We now demonstrate how to create the <code>ALEpDist</code> object for our case.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># For faster processing, you can enable parallel processing: </span></span>
 <span><span class="co"># set the number of CPU cores available. See help(ALE) for details.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ale.parallel <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># For speed, these examples use retrieve_rds() to load pre-created objects </span></span>
 <span><span class="co"># from an online repository.</span></span>
 <span><span class="co"># To run the code yourself, execute the code blocks directly.  </span></span>
@@ -334,7 +298,7 @@ GCV score: 2.158011     </code></pre>
 </h3>
 <p>By default, a <code>ModelBoot</code> object runs 100 bootstrap iterations; this can be controlled with the <code>boot_it</code> argument. Bootstrapping is usually rather slow, even on small datasets, since the entire process is repeated that many times. The <code><a href="../reference/ModelBoot.html">ModelBoot()</a></code> constructor can speed up the process significantly through parallel processing, but it still involves retraining the entire model dozens of times. The default of 100 should be sufficiently stable for model building, when you would want to run the bootstrapped algorithm several times and you do not want it to be too slow each time. For definitive conclusions, you could run 1,000 bootstraps or more to confirm the results of 100 bootstraps.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># # To run the slow code yourself, uncomment and execute this code block directly.</span></span>
 <span><span class="co"># # For models like mgcv::gam that store their data,</span></span>
 <span><span class="co"># # there is no need to specify the data argument.</span></span>
@@ -356,7 +320,7 @@ GCV score: 2.158011     </code></pre>
 </div>
 <p>We can see the bootstrapped values of various overall model statistics by printing the <code>model_stats</code> property of the model bootstrap object:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb_gam_math</span><span class="op">@</span><span class="va">model_stats</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 9 × 7
@@ -388,7 +352,7 @@ GCV score: 2.158011     </code></pre>
 </ul>
 <p>Our focus, however, in this vignette is on the effects of individual variables. These are available in the <code>model_coefs</code> element of the model bootstrap object:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb_gam_math</span><span class="op">@</span><span class="va">model_coefs</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 6
@@ -402,7 +366,7 @@ GCV score: 2.158011     </code></pre>
 <p>In this vignette, we cannot go into the details of how GAM models work (you can learn more with <a href="https://noamross.github.io/gams-in-r-course/chapter1/" title="Tutorial on GAM" class="external-link">Noam Ross’s excellent tutorial</a>). However, for our model illustration here, the estimates for the parametric variables (the non-numeric ones in our model) are interpreted as regular statistical regression coefficients whereas the estimates for the non-parametric smoothed variables (those whose variable names are encapsulated by the smooth <code><a href="https://rdrr.io/pkg/mgcv/man/s.html" class="external-link">s()</a></code> function) are actually estimates for expected degrees of freedom (EDF in GAM). The smooth function <code><a href="https://rdrr.io/pkg/mgcv/man/s.html" class="external-link">s()</a></code> lets GAM model these numeric variables as flexible curves that might fit the data better than a straight line. The <code>estimate</code> values for the smooth variables above are not so straightforward to interpret, but suffice it to say that they are completely different from regular regression coefficients.</p>
 <p>The <code>ale</code> package uses bootstrap-based confidence intervals, not p-values that assume predetermined distributions, to determine statistical significance. Although they are not quite as simple to interpret as counting the number of stars next to a p-value, they are not that complicated, either. Based on the default 95% confidence intervals, a coefficient is statistically significant if <code>conf.low</code> and <code>conf.high</code> are both positive or both negative. We can filter the results on this criterion:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb_gam_math</span><span class="op">@</span><span class="va">model_coefs</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="co"># filter is TRUE if conf.low and conf.high are both positive or both negative because</span></span>
 <span>  <span class="co"># multiplying two numbers of the same sign results in a positive number.</span></span>
@@ -424,7 +388,7 @@ GCV score: 2.158011     </code></pre>
 <span class="header-section-number">3.1</span> ALE plots with p-values<a class="anchor" aria-label="anchor" href="#ale-plots-with-p-values"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb_gam_plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mb_gam_math</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">mb_gam_plots</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -449,7 +413,7 @@ GCV score: 2.158011     </code></pre>
 </h3>
 <p>Before we continue, let us take a brief detour to see what we get if we create a <code>ModelBoot</code> object without giving it a <code>ALEpDist</code> object. This might be because we forget to do so, or because we want to see quick results without the slow process of first generating a <code>ALEpDist</code> object. Let us create another <code>ModelBoot</code> object, but this time, one without p-values.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># # To run the slow code yourself, uncomment and execute this code block directly.</span></span>
 <span><span class="co"># For models like mgcv::gam that store their data,</span></span>
 <span><span class="co"># there is no need to specify the data argument.</span></span>
@@ -485,7 +449,7 @@ GCV score: 2.158011     </code></pre>
 </h3>
 <p>Although ALE plots allow rapid and intuitive conclusions for statistical inference, it is often helpful to have summary numbers that quantify the average strengths of the effects of a variable. Thus, we have developed a collection of effect size measures based on ALE tailored for intuitive interpretation. To understand the intuition underlying the various ALE effect size measures, it is useful to first examine the <strong>ALE effects plot</strong>, which graphically summarizes the effect sizes of all the variables in the ALE analysis. This is generated with the <code><a href="../reference/get.html">get()</a></code> method on an <code>ALEPlots</code> object with <code>type = 'effect'</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_plots</span>, type <span class="op">=</span> <span class="st">'effect'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>`height` was translated to `width`.</code></pre>
@@ -525,7 +489,7 @@ where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semanti
 <p>ALER shows the extreme values of a variable’s effect on the outcome. In the effects plot above, it is indicated by the extreme ends of the horizontal bars for each variable. We can access ALE effect size measures through the <code>ale$stats</code> element of the bootstrap result object, with multiple views. To focus on all the measures for a specific variable, we can access the <code>ale$stats$by_term</code> element.</p>
 <p>Let’s focus on <code>public</code>. Here is its ALE plot:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_plots</span>, <span class="st">'public'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
@@ -536,7 +500,7 @@ where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semanti
 </div>
 <p>Here are the effect size measures for the categorical <code>public</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, <span class="st">'public'</span>, stats <span class="op">=</span> <span class="st">'all'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 7
@@ -554,7 +518,7 @@ where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semanti
 <p>The unit for ALER is the same unit as the outcome variable; in our case, that is <code>math_avg</code> ranging from 2 to 20. No matter what the average ALE values might be, the ALER quickly shows the minimum and maximum effects of any value of the <em>x</em> variable on the <em>y</em> variable.</p>
 <p>For contrast, let us look at a numeric variable, <code>academic_ratio</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_plots</span>, <span class="st">'academic_ratio'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
@@ -565,7 +529,7 @@ where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semanti
 </div>
 <p>Here are its ALE effect size measures:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, <span class="st">'academic_ratio'</span>, stats <span class="op">=</span> <span class="st">'all'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 7
@@ -643,7 +607,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 </h3>
 <p>It is particularly striking to note the ALE effect size measures for the random <code>rand_norm</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_plots</span>, <span class="st">'rand_norm'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
@@ -653,7 +617,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, <span class="st">'rand_norm'</span>, stats <span class="op">=</span> <span class="st">'all'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 7
@@ -711,7 +675,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 </h3>
 <p>To understand how bootstrapped ALE can be used for statistical inference, we must understand the structure of ALE data. Let’s begin simple with a binary variable with just two categories, <code>public</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, <span class="st">'public'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 7
@@ -735,7 +699,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 <p>While the <code>ale</code> package internally centres ALE values on zero, the outputs such as plots and the <code><a href="../reference/get.html">get()</a></code> method centres the displayed values on the median of the outcome variable; this can be changed to mean- or zero-centring with the <code>ale_centre</code> argument to <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> or <code><a href="../reference/get.html">get()</a></code>. In our dataset, the median of all the schools’ average mathematics achievement scores is 12.9. With ALE centred on the median, the weighted sum of ALE <em>y</em> values (weighted on <code>.n</code>) above the median is approximately equal to the weighted sum of those below the median. So, in the ALE plots above, when you consider the number of instances indicated by the rug plots and category percentages, the average weighted ALE <em>y</em> approximately equals the median.</p>
 <p>Here is the ALE data structure for a numeric variable, <code>academic_ratio</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, <span class="st">'academic_ratio'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 10 × 7
@@ -760,7 +724,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 <p>In a bootstrapped ALE plot, values within the confidence intervals are statistically significant; values outside of the ALER band can be considered at least somewhat meaningful. Thus, <strong>the essence of ALE-based inference is that only when a variable has at least some effects whose confidence intervals are outside of the ALER band should it be considered conceptually meaningful.</strong></p>
 <p>We can see this, for example, with the plot of <code>mean_ses</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_plots</span>, <span class="st">'mean_ses'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
@@ -771,7 +735,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 </div>
 <p>It might not always be easy to tell from a plot which regions are relevant, so the results of statistical significance are summarized with the <code>ale$conf_regions$by_term</code> element, which can be accessed for each variable from its <code>by_term</code> element:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, <span class="st">'mean_ses'</span>, stats <span class="op">=</span> <span class="st">'conf_regions'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 10
@@ -803,7 +767,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 <p>These results tell us that, for <code>mean_ses</code>, from -1.19 to -0.517, ALE is below the ALER band from 5.32 to 11.3. From -0.335 to 0.831, ALE overlaps the ALER band from 12.3 to 15.</p>
 <p>Interestingly, most of the text of the previous paragraph was generated automatically by an internal (unexported function) <code>ale:::summarize_conf_regions_1D_in_words</code>. (Since the function is not exported, you must use <code>ale:::</code> with three colons, not just two, if you want to access it.)</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, <span class="st">'mean_ses'</span>, stats <span class="op">=</span> <span class="st">'conf_regions'</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu">ale</span><span class="fu">:::</span><span class="fu">summarize_conf_regions_1D_in_words</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -813,7 +777,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 <p>While the wording is rather mechanical, it nonetheless illustrates the potential value of being able to summarize the inferentially relevant conclusions in tabular form.</p>
 <p>Confidence region summary tables are available not only for numeric but also for categorical variables, as we see with <code>public</code>. Here is its ALE plot again:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_plots</span>, <span class="st">'public'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
@@ -824,7 +788,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 </div>
 <p>And here is its confidence regions summary table:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, <span class="st">'public'</span>, stats <span class="op">=</span> <span class="st">'conf_regions'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 6
@@ -838,7 +802,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 <p>Again with the help of <code>ale:::summarize_conf_regions_1D_in_words()</code>, we can summarize the results for <code>public</code>: for FALSE, the ALE of 13.3 overlaps the ALER band. For TRUE, the ALE of 12.6 overlaps the ALER band.</p>
 <p>Again, our random variable <code>rand_norm</code> is particularly interesting. Here is its ALE plot:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_plots</span>, <span class="st">'rand_norm'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
@@ -849,7 +813,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 </div>
 <p>And here is its confidence regions summary table:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, <span class="st">'rand_norm'</span>, stats <span class="op">=</span> <span class="st">'conf_regions'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 10
@@ -861,7 +825,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 <p>Despite any apparent pattern (even though we deliberately selected a random seed for a particularly erratic random variable), we see that from -2.4 to 2.61, ALE overlaps the ALER band from 11.7 to 12.5.. So, despite the random highs and lows in the bootstrap confidence interval, there is no reason to suppose that the random variable has any effect anywhere in its domain.</p>
 <p>We can conveniently summarize all the confidence regions from all variables that are statistically significant or meaningful by accessing the <code>conf_regions$significant</code> element:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, stats <span class="op">=</span> <span class="st">'conf_sig'</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 5 × 12
@@ -877,7 +841,7 @@ norm\_ale\_y = 100 \times \begin{cases}
 </div>
 <p>This summary focuses only on the <em>x</em> variables that have meaningful ALE regions anywhere in their domain. We can also conveniently isolate which variables have any such meaningful region by extracting the unique values in the <code>term</code> column:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get.html">get</a></span><span class="op">(</span><span class="va">mb_gam_math</span>, stats <span class="op">=</span> <span class="st">'conf_sig'</span><span class="op">)</span><span class="op">$</span><span class="va">term</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">

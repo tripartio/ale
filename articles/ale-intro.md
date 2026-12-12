@@ -41,30 +41,8 @@ We begin by loading the necessary libraries.
 ``` r
 
 library(ale)
-```
-
-
-    Attaching package: 'ale'
-
-    The following object is masked from 'package:base':
-
-        get
-
-``` r
-
 library(dplyr)
 ```
-
-
-    Attaching package: 'dplyr'
-
-    The following objects are masked from 'package:stats':
-
-        filter, lag
-
-    The following objects are masked from 'package:base':
-
-        intersect, setdiff, setequal, union
 
 ## 1 diamonds dataset
 
@@ -209,8 +187,8 @@ rf_diamonds
     Target node size:                 4
     Variable importance mode:         none
     Splitrule:                        variance
-    OOB prediction error (MSE):       376847.8
-    R squared (OOB):                  0.9786343 
+    OOB prediction error (MSE):       378934.7
+    R squared (OOB):                  0.978516 
 
 ## 3 Creating an `ALE` object
 

@@ -18,43 +18,9 @@ We begin by loading the necessary libraries.
 ``` r
 
 library(mgcv)   # for datasets and the gam function
-```
-
-    Loading required package: nlme
-
-    This is mgcv 1.9-4. For overview type '?mgcv'.
-
-``` r
-
 library(dplyr)  # for data manipulation
-```
-
-
-    Attaching package: 'dplyr'
-
-    The following object is masked from 'package:nlme':
-
-        collapse
-
-    The following objects are masked from 'package:stats':
-
-        filter, lag
-
-    The following objects are masked from 'package:base':
-
-        intersect, setdiff, setequal, union
-
-``` r
-
 library(ale)
 ```
-
-
-    Attaching package: 'ale'
-
-    The following object is masked from 'package:base':
-
-        get
 
 ## 1 Example dataset
 

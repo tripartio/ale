@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ale</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.20261211</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,9 +34,24 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ale-development-version">ale (development version)<a class="anchor" aria-label="anchor" href="#ale-development-version"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/ALE.html">ALE()</a></code> preserves distinct numeric bin boundaries and their observation counts when the boundaries share the same default text representation (<a href="https://github.com/Mark-iGit" class="external-link">@Mark-iGit</a>, <a href="https://github.com/tripartio/ale/issues/56" class="external-link">#56</a>).</li>
+<li>
+<code><a href="../reference/ALE.html">ALE()</a></code> calculates effects from base R data frames containing the outcome and a single predictor (<a href="https://github.com/Mark-iGit" class="external-link">@Mark-iGit</a>, <a href="https://github.com/tripartio/ale/issues/60" class="external-link">#60</a>).</li>
+<li>
+<code><a href="../reference/ModelBoot.html">ModelBoot()</a></code> supports outcome-only base R data frames for intercept-only models when <code>output_ale = FALSE</code>, including held-out predictions and saved data samples (<a href="https://github.com/tripartio/ale/issues/60" class="external-link">#60</a>).</li>
+<li>
+<code>rotate_2d()</code>, <code>rotate_3d()</code>, <code>x_rotate_3d()</code>, <code>intrapolate_2D()</code>, and <code>intrapolate_3D()</code> preserve singleton dimensions. <code>extract_3D_diags()</code> returns each valid diagonal origin once (<a href="https://github.com/tripartio/ale/issues/62" class="external-link">#62</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="under-the-hood-development-version">Under the hood<a class="anchor" aria-label="anchor" href="#under-the-hood-development-version"></a></h3>
+<ul><li>Completely cleaned up the test suite to be thorough yet minimalist.</li>
+</ul></div>
 </div>
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.0" id="ale-060">ale 0.6.0<a class="anchor" aria-label="anchor" href="#ale-060"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.6.0" id="ale-060">ale 0.6.0<a class="anchor" aria-label="anchor" href="#ale-060"></a></h2><p class="text-muted">CRAN release: 2026-11-20</p>
 <div class="section level3">
 <h3 id="new-features-0-6-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-6-0"></a></h3>
 <ul><li>
