@@ -1,4 +1,4 @@
-# Check numerical binning, bootstrap output, statistics, and plot customization.
+# Check numerical binning, imputation, bootstrap output, statistics, and plots.
 
 # Keep binning tests synchronous and restore state before other tests run.
 with_serial_binning <- function(code) {
@@ -19,7 +19,7 @@ quantile_breaks <- function(values, intervals) {
   ))
 }
 
-test_that('default numeric bin limits apply by dimension (#noissue)', with_serial_binning({
+test_that('default numeric bin limits preserve distinct boundaries (#56)', with_serial_binning({
   # Reuse the trained GAM and extend its predictors so that unique values
   # do not cap the 1,000-interval default.
   bin_cars <- test_cars[rep(seq_len(nrow(test_cars)), length.out = 1002L), ]
@@ -27,6 +27,9 @@ test_that('default numeric bin limits apply by dimension (#noissue)', with_seria
     values <- range(test_cars[[it.column]])
     bin_cars[[it.column]] <- seq(values[1], values[2], length.out = nrow(bin_cars))
   }
+  # The minimum and first quantile are adjacent doubles with the same default
+  # text representation. Each of these boundaries has one observation.
+  bin_cars$wt[1:2] <- 1.5 + c(0, .Machine$double.eps)
   cars_ale <- ALE(
     test_gam, data = bin_cars, x_cols = ~ wt + wt:carb,
     p_values = NULL, output_stats = FALSE, silent = TRUE
@@ -35,10 +38,15 @@ test_that('default numeric bin limits apply by dimension (#noissue)', with_seria
   main_effect <- effects$d1$wt
   interaction <- effects$d2[['wt:carb']]
 
-  expect_equal(
-    list(breaks = main_effect$wt.ceil, count = sum(main_effect$.n)),
+  expect_identical(
+    list(
+      breaks = main_effect$wt.ceil,
+      first_counts = main_effect$.n[1:2],
+      count = sum(main_effect$.n)
+    ),
     list(
       breaks = quantile_breaks(bin_cars$wt, 1000L),
+      first_counts = c(1L, 1L),
       count = nrow(bin_cars)
     )
   )
@@ -122,20 +130,24 @@ test_that('the selected numeric dimension can supply the only limit (#noissue)',
   )
 
   interaction <- ALE(
-    test_gam, data = test_cars, x_cols = ~ wt:carb, max_num_bins = list(d2 = 3L),
+    test_gam, data = test_cars, x_cols = ~ wt:carb, max_num_bins = list(d2 = 1L),
     p_values = NULL, output_stats = FALSE, silent = TRUE
   )
-  interaction_effect <- get(interaction)
+  # A single interval on each axis leaves one row or column of weights after
+  # removing its minimum. The additive GAM has zero interaction effects.
+  interaction_effect <- get(interaction, ale_centre = 'zero')
   expect_equal(
     list(
       wt = unique(interaction_effect$wt.ceil),
       carb = unique(interaction_effect$carb.ceil),
-      count = sum(interaction_effect$.n)
+      count = sum(interaction_effect$.n),
+      effect = interaction_effect$.y
     ),
     list(
-      wt = quantile_breaks(test_cars$wt, 3),
-      carb = quantile_breaks(test_cars$carb, 3),
-      count = nrow(test_cars)
+      wt = range(test_cars$wt),
+      carb = range(test_cars$carb),
+      count = nrow(test_cars),
+      effect = numeric(4L)
     )
   )
 }))
@@ -330,4 +342,18 @@ test_that('ALE statistics handle a constant outcome reference (#noissue)', {
   actual <- get(result, stats = expected$statistic)[names(expected)] |>
     mutate(estimate = unname(estimate))
   expect_equal(actual, expected, tolerance = 1e-8)
+})
+
+test_that('nearest-neighbour imputation replaces a single missing cell (#60)', {
+  skip_if_not_installed('yaImpute')
+  effects <- matrix(c(NA_real_, 30, 7, 40, 50, 60), nrow = 2L)
+  bins <- list(
+    list(ceilings = 0:2, x_type = 'numeric'),
+    list(ceilings = 0:3, x_type = 'numeric')
+  )
+
+  # Moving one column is closer on the normalized grid than moving one row.
+  expected <- effects
+  expected[1, 1] <- 7
+  expect_identical(nn_na_delta_pred(effects, bins), expected)
 })

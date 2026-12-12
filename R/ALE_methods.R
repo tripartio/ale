@@ -420,10 +420,10 @@ method(print, ALE) <- function(
       '{output_string} {?is/are} provided for the following terms:\n'
     ))
     cat(format_inline(
-      '{cli::no(length(x@params$requested_x_cols$d1))}  1D term{?s}: {x@params$requested_x_cols$d1}\n'
+      '* {cli::no(length(x@params$requested_x_cols$d1))}  1D term{?s}: {x@params$requested_x_cols$d1}\n'
     ))
     cat(format_inline(
-      '{cli::no(length(x@params$requested_x_cols$d2))}  2D term{?s}: {x@params$requested_x_cols$d2}\n'
+      '* {cli::no(length(x@params$requested_x_cols$d2))}  2D term{?s}: {x@params$requested_x_cols$d2}\n'
     ))
   }
 

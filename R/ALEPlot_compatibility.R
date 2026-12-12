@@ -6,9 +6,6 @@
 
 # For missing (NA) cells in 2D interactions, replace delta_pred (dp) with the nearest valid neighbour
 nn_na_delta_pred <- function(dp, xd) {
-  # Hack to silence R-CMD-CHECK
-  knnIndexDist <- NULL
-
   if (!requireNamespace("yaImpute", quietly = TRUE)) {
     cli_abort("Package {.pkg yaImpute} is needed for imputation of missing interactions by nearest neighbours. Please install it.")
   }
@@ -64,11 +61,11 @@ nn_na_delta_pred <- function(dp, xd) {
       k = 1,
       verbose = FALSE
     ) |>
-      (`$`)(knnIndexDist) |>
+      (`[[`)('knnIndexDist') |>
       (`[`)(, 1)
 
-    # drop = FALSE needed to prevent occasionally collapsing into a vector
-    dp[na_delta_idx] <- dp[not_na_delta_idx[na_nbrs,], drop = FALSE]
+    # Keep one row per neighbour, with its row and column coordinates.
+    dp[na_delta_idx] <- dp[not_na_delta_idx[na_nbrs, , drop = FALSE]]
   } # end if (nrow(na_delta_idx) > 0)
 
   dp
